@@ -85,6 +85,8 @@ export const tasksSlice = createSlice({
           isSolved: action.payload.is_solved,
           isUserHasClue: action.payload.has_clue1,
           isUserHasExpectedResult: action.payload.has_clue2,
+          clue: action.payload.clue ? { points_spent: 0, total_score: 0, clue: action.payload.clue } : undefined,
+          expectedResult: action.payload.expected_result ? { points_spent: 0, total_score: 0, expected_result: action.payload.expected_result } : undefined,
           previous: {
             taskId: action.payload.previous.task_id,
             missionId: action.payload.previous.mission_id,

@@ -46,6 +46,8 @@ export type TaskDataDtoType = {
   },
   difficulty?: string,
   user_solution?: string,
+  clue?: string,
+  expected_result?: ResultQueryDataType,
 };
 
 export type ClueDtoType = {
