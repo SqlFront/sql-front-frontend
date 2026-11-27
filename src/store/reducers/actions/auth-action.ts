@@ -69,6 +69,8 @@ export const logoutUser = createAsyncThunk(
         return rejectWithValue(err.response?.data);
       }
       return rejectWithValue(strings.unexpectedError);
+    } finally {
+      tokenService.clear();
     }
   }
 );

@@ -62,7 +62,7 @@ export const Drawer = ({
         >
           x
         </button>
-        {children}
+        {isOpen ? children : null}
       </div>
     </>,
     portalTarget
