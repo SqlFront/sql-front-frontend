@@ -15,7 +15,7 @@ import styles from "./task.module.scss";
 import { databaseEdges, databaseNodes } from "./const";
 import strings from "@/shared/consts/strings";
 import { SubmissionResultType } from "@/shared/types/task-type";
-import { AchievementToast } from "@/shared/ui/achievement-toast/achievement-toast";
+import { showAchievementToast } from "@/shared/utils/show-achievement-toast";
 import { tasksSlice } from "@/store/reducers/tasks-slice";
 import api from "@/shared/config/axios";
 import { getTheoryHint } from "@/shared/consts/theory-hints-config";
@@ -212,9 +212,7 @@ export const Task = () => {
 
       if (result.submission?.is_correct) {
         toast.success(SubmitionToastText(result.submission, data.task.isSolved));
-        result.submission.awarded_achievements.forEach((achievement) => {
-          toast.custom(<AchievementToast achievement={achievement} />, { duration: 5000, });
-        });
+        showAchievementToast(result.submission.awarded_achievements);
       } else {
         toast.error(SubmitionToastText(result.submission, data.task.isSolved));
       }

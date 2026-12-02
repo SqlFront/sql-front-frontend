@@ -1,20 +1,49 @@
 .toastContainer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75vw;
-  background-color: white;
+  gap: 1vw;
+  max-width: 24vw;
+  padding: 0.9vw 1.4vw 0.9vw 1vw;
 
-  gap: 0.8vw;
-  padding: 1vw 2vw 0.8vw 0.8vw;
-  max-width: 25vw;
-  border-radius: 1vw;
-  box-shadow: 0 1vw 1.5vw rgba(0, 0, 0, 0.1),
-              0 0.4vw 0.6vw rgba(0, 0, 0, 0.05);
+  background-color: white;
+  border: 0.1vw solid $black-color;
+  border-left: 0.35vw solid $red-color;
+  border-radius: 0;
+  box-shadow: 0 0.6vw 1.5vw rgba(0, 0, 0, 0.1);
+
+  font-family: 'Moscow Sans';
+  font-weight: 200;
+  color: $black-color;
 }
 
 .toastTextContainer {
   display: flex;
   flex-direction: column;
-  gap: 0.5vw;
+  gap: 0.25vw;
+  min-width: 0;
+}
+
+.caption {
+  font-size: 0.8vw;
+  color: $red-color;
+}
+
+.name {
+  font-family: 'Buran USSR';
+  font-weight: 550;
+  font-size: 1.4vw;
+  line-height: 1.05;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.95vw;
+  line-height: 135%;
+}
+
+.reason {
+  font-size: 0.85vw;
+  color: #6B6B6B;
 }

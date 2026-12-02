@@ -1,28 +1,124 @@
-.achievement {
+.card {
   display: flex;
-  gap: 1vw;
-  justify-content: space-between;
-  align-items: center;
-  border-top: 0.1vw solid $black-color;
-  padding: 0.5vw 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.7vw;
+  min-height: 15vw;
+  padding: 1.2vw 1.3vw;
+  box-sizing: border-box;
 
-  &:hover .description {
-    opacity: 1;
+  font: inherit;
+  font-family: 'Moscow Sans';
+  font-weight: 200;
+  text-align: left;
+  color: $black-color;
+  background-color: white;
+  border: 0.1vw solid $gray-light-color;
+  border-radius: 1.2vw;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    border-color: $black-color;
+    transform: translateY(-0.15vw);
+  }
+
+  &:focus-visible {
+    outline: 0.15vw solid $red-color;
+    outline-offset: 0.2vw;
   }
 }
 
-.textBlock {
-  width: calc(100% - 5vw);
+.earned {
+  border: 0.2vw solid $red-color;
+
+  &:hover {
+    border-color: $red-color;
+  }
+}
+
+.secret {
+  border-style: dashed;
+  border-color: $black-color;
+}
+
+.top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.newBadge {
+  padding: 0.2vw 0.6vw;
+  font-size: 0.8vw;
+  color: $red-color;
+  background-color: $red-light-color;
+  border-radius: 0.4vw;
+}
+
+.name {
+  font-family: 'Buran USSR';
+  font-weight: 550;
+  font-size: 1.6vw;
+  line-height: 1.05;
+}
+
+.secret .name {
+  color: #6B6B6B;
 }
 
 .description {
-  opacity: 0;
-  overflow: hidden;
-  padding-top: 0.5vw;
-  transition: opacity 1s ease;
+  flex-grow: 1;
+  font-size: 0.95vw;
+  line-height: 130%;
+  color: #6B6B6B;
 }
 
-.isAchievedContainer { 
+.status {
+  width: 100%;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: 0.5vw;
+}
+
+.statusText {
+  font-size: 0.85vw;
+  color: #6B6B6B;
+}
+
+.statusEarned {
+  color: $red-color;
+}
+
+.bar {
+  display: block;
+  width: 100%;
+  height: 0.4vw;
+  overflow: hidden;
+  background-color: $gray-light-color;
+  border-radius: 0.2vw;
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  background-color: $red-color;
+  border-radius: 0.2vw;
+}
+
+.pips {
+  display: flex;
+  gap: 0.35vw;
+}
+
+.pip {
+  width: 1.8vw;
+  height: 0.45vw;
+  background-color: $gray-light-color;
+  border-radius: 0.15vw;
+}
+
+.pipFilled {
+  background-color: $red-color;
 }

@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import cn from "classnames";
 
 import { HistoryNote as HistoryNoteType } from "@/shared/consts/history-notes";
+import { reportAchievementEvent } from "@/shared/utils/report-achievement-event";
 
 import styles from "./history-note.module.scss";
 
@@ -49,6 +50,7 @@ export const HistoryNote = ({ note }: HistoryNoteProps) => {
             target="_blank"
             rel="noopener noreferrer"
             tabIndex={isOpen ? 0 : -1}
+            onClick={() => reportAchievementEvent("history_source_opened", note.title)}
           >
             Подробнее
           </a>

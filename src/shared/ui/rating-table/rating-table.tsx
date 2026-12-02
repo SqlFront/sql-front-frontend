@@ -1,4 +1,5 @@
 import { RatingType } from "@/shared/types/rating-type";
+import { AchievementIcon } from "@/shared/ui/achievement/achievement-icon/achievement-icon";
 
 import styles from "./rating-table.module.scss";
 
@@ -25,11 +26,19 @@ export const RatingTable = ({ data: { currentUser, top_users } }: { data: Rating
             <td>{currentUser.total_score}</td>
           </tr>
         )}
-        {topUsers.map(({ fullname, group, achievement_icons, login, total_score, place }) => (
+        {topUsers.map(({ fullname, group, achievements, login, total_score, place }) => (
           <tr key={login}>
             <td>{place}</td>
             <td>{getUserName({ fullname, group, login })}</td>
-            <td>{achievement_icons ? achievement_icons.map((icon) => (<span key={icon}>{icon}</span>)) : null }</td>
+            <td className={styles.emblemsCell}>
+              <span className={styles.emblems}>
+                {achievements?.map(({ achievement_id, name }) => (
+                  <span key={achievement_id} className={styles.emblem} title={name}>
+                    <AchievementIcon id={achievement_id} size="1.7vw" />
+                  </span>
+                ))}
+              </span>
+            </td>
             <td>{total_score}</td>
           </tr>
         ))}

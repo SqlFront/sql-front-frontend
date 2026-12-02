@@ -1,10 +1,15 @@
+export type RatingAchievementType = {
+  achievement_id: number;
+  name: string;
+};
+
 export type UserRatingType = {
   login: string;
   fullname: string;
   group: string;
   total_score: number;
   place: number;
-  achievement_icons: string[];
+  achievements: RatingAchievementType[];
 };
 
 export type RatingTypeDto = {

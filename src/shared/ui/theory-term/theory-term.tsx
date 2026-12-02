@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import cn from "classnames";
 
 import { TheoryTermKey, theoryTerms } from "@/shared/consts/theory-terms";
+import { reportAchievementEvent } from "@/shared/utils/report-achievement-event";
 
 import styles from "./theory-term.module.scss";
 
@@ -89,6 +90,7 @@ export const TheoryTerm = ({ term, children }: TheoryTermProps) => {
             href={data.docsUrl}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => reportAchievementEvent("theory_doc_opened", term)}
           >
             Подробнее в документации
           </a>

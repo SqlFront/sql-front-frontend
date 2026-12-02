@@ -20,7 +20,8 @@
     }
     
     td:nth-child(2) {
-      width: 80%;
+      flex: 1;
+      min-width: 0;
       font-size: 1vw;
       font-family: 'Moscow Sans';
       justify-self: start;
@@ -35,4 +36,21 @@
 
 .highlightedRow {
   background-color: $gray-light-color;
+}
+
+.emblemsCell {
+  flex: none;
+  padding-right: 1vw;
+}
+
+.emblems {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.35vw;
+}
+
+.emblem {
+  display: inline-flex;
+  cursor: help;
 }
