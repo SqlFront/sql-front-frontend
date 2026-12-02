@@ -7,13 +7,23 @@ import styles from "./achievement-toast.module.scss";
 const awardTitle = ({ name, level, max_level }: AchievementSubmitType) =>
   level && max_level ? `${name} — ${tierLabel(level, max_level)}` : name;
 
-export const AchievementToast = ({ awards }: { awards: AchievementSubmitType[] }) => {
+type AchievementToastProps = {
+  awards: AchievementSubmitType[];
+  onOpen: () => void;
+};
+
+export const AchievementToast = ({ awards, onOpen }: AchievementToastProps) => {
   const [first] = awards;
-  const reason = awards.find((award) => award.reason)?.reason;
   const isSingle = awards.length === 1;
+  const reason = isSingle ? first.reason : null;
 
   return (
-    <div className={styles.toastContainer} role="status">
+    <button
+      type="button"
+      className={styles.toastContainer}
+      onClick={onOpen}
+      aria-label={isSingle ? `Открыть награду «${first.name}»` : "Открыть достижения"}
+    >
       <AchievementIcon id={first.achievement_id} size="3.2vw" isStamped />
       <div className={styles.toastTextContainer}>
         <span className={styles.caption}>
@@ -30,6 +40,6 @@ export const AchievementToast = ({ awards }: { awards: AchievementSubmitType[] }
         )}
         {reason && <span className={styles.reason}>{reason}</span>}
       </div>
-    </div>
+    </button>
   );
 };

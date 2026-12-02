@@ -24,10 +24,12 @@ export const TheoryTerm = ({ term, children }: TheoryTermProps) => {
 
   const updatePosition = useCallback(() => {
     const root = rootRef.current;
-    if (!root) return;
+    if (!root) {
+      return;
+    }
     const rect = root.getBoundingClientRect();
     const above = rect.top;
-    root.style.setProperty("--hint-space", Math.max(0, above - EDGE_MARGIN) + "px");
+    root.style.setProperty("--hint-space", `${Math.max(0, above - EDGE_MARGIN)}px`);
   }, []);
 
   const toggle = useCallback(() => {
@@ -36,7 +38,9 @@ export const TheoryTerm = ({ term, children }: TheoryTermProps) => {
   }, [updatePosition]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
 
     window.addEventListener("resize", updatePosition);
     window.addEventListener("scroll", updatePosition, true);

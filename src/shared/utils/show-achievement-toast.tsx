@@ -1,3 +1,4 @@
+import Router from "next/router";
 import { toast } from "react-hot-toast";
 
 import { AchievementSubmitType } from "../types/achievements-types";
@@ -8,5 +9,18 @@ export const showAchievementToast = (awards?: AchievementSubmitType[] | null) =>
     return;
   }
 
-  toast.custom(<AchievementToast awards={awards} />, { duration: 6000 });
+  const query = awards.length === 1 ? { open: String(awards[0].achievement_id) } : {};
+
+  toast.custom(
+    (current) => (
+      <AchievementToast
+        awards={awards}
+        onOpen={() => {
+          toast.dismiss(current.id);
+          Router.push({ pathname: "/achievements", query });
+        }}
+      />
+    ),
+    { duration: 6000 }
+  );
 };

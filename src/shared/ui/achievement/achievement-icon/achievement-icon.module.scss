@@ -35,23 +35,22 @@
 
 @keyframes stamp {
   0% {
-    transform: scale(1.8) rotate(-14deg);
+    transform: scale(1.8) rotate(-10deg);
     opacity: 0;
   }
 
   60% {
-    transform: scale(0.92) rotate(-6deg);
+    transform: scale(0.92) rotate(2deg);
     opacity: 1;
   }
 
   100% {
-    transform: scale(1) rotate(-8deg);
+    transform: scale(1) rotate(0);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .stamped {
     animation: none;
-    transform: rotate(-8deg);
   }
 }
