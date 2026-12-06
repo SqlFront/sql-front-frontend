@@ -35,6 +35,12 @@
   min-width: 0;
 }
 
+.caption,
+.name,
+.reason {
+  display: block;
+}
+
 .caption {
   font-size: 0.8vw;
   color: $red-color;
@@ -48,11 +54,14 @@
 }
 
 .list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  display: flex;
+  flex-direction: column;
   font-size: 0.95vw;
   line-height: 135%;
+}
+
+.listItem {
+  display: block;
 }
 
 .reason {

@@ -62,7 +62,7 @@ const AchievementStatus = ({ achievement }: { achievement: AchievementType }) =>
   if (progress) {
     return (
       <span className={styles.status}>
-        <AchievementProgressLine fraction={progress.current / progress.required} />
+        <AchievementProgressLine fraction={progress.required > 0 ? progress.current / progress.required : 0} />
         <span className={styles.statusText}>
           {progress.current} из {progress.required}
         </span>

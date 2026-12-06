@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Image from "next/image";
 import cn from "classnames";
 
 import { AchievementEmblemState } from "@/shared/types/achievements-types";
@@ -29,11 +30,12 @@ export const AchievementIcon = ({
   size = "5vw",
   isStamped = false,
 }: AchievementIconProps) => {
-  const [isMissing, setIsMissing] = useState(() => missingEmblems.has(id));
+  const [missingId, setMissingId] = useState<number | null>(null);
+  const isMissing = missingId === id || missingEmblems.has(id);
 
   const handleError = () => {
     missingEmblems.add(id);
-    setIsMissing(true);
+    setMissingId(id);
   };
 
   return (
@@ -44,10 +46,13 @@ export const AchievementIcon = ({
       {isMissing ? (
         <PlaceholderEmblem />
       ) : (
-        <img
+        <Image
           className={styles.image}
           src={`${basePath}/achievements/${id}.webp`}
           alt=""
+          fill
+          sizes={size}
+          unoptimized
           draggable={false}
           onError={handleError}
         />

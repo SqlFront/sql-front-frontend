@@ -45,7 +45,6 @@
 }
 
 .content {
-  direction: rtl;
   border-radius: inherit;
   scrollbar-width: auto;
   scrollbar-gutter: auto;
@@ -81,7 +80,6 @@
 
   > * {
     flex: none;
-    direction: ltr;
   }
 } 
 

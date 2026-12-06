@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import cn from "classnames";
 
 import { TheoryTermKey, theoryTerms } from "@/shared/consts/theory-terms";
@@ -15,7 +15,9 @@ const EDGE_MARGIN = 12;
 
 export const TheoryTerm = ({ term, children }: TheoryTermProps) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [placement, setPlacement] = useState<"top" | "bottom">("top");
   const rootRef = useRef<HTMLSpanElement>(null);
+  const contentRef = useRef<HTMLSpanElement>(null);
   const data = theoryTerms[term];
 
   const close = useCallback(() => {
@@ -28,22 +30,45 @@ export const TheoryTerm = ({ term, children }: TheoryTermProps) => {
       return;
     }
     const rect = root.getBoundingClientRect();
-    const above = rect.top;
-    root.style.setProperty("--hint-space", `${Math.max(0, above - EDGE_MARGIN)}px`);
+    const above = rect.top - EDGE_MARGIN;
+    const below = window.innerHeight - rect.bottom - EDGE_MARGIN;
+    const needed = (contentRef.current?.scrollHeight ?? 0) + window.innerWidth * 0.013 + 16;
+    const nextPlacement = needed <= above || above >= below ? "top" : "bottom";
+    const space = nextPlacement === "top" ? above : below;
+    setPlacement(nextPlacement);
+    root.style.setProperty("--hint-space", `${Math.max(0, space)}px`);
   }, []);
 
   const toggle = useCallback(() => {
-    updatePosition();
     setIsOpen((prev) => !prev);
-  }, [updatePosition]);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (isOpen) {
+      updatePosition();
+    }
+  }, [isOpen, updatePosition]);
 
   useEffect(() => {
     if (!isOpen) {
       return;
     }
 
-    window.addEventListener("resize", updatePosition);
-    window.addEventListener("scroll", updatePosition, true);
+    let frame = 0;
+    const scheduleUpdate = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(updatePosition);
+    };
+
+    const handleScroll = (event: Event) => {
+      if (rootRef.current && rootRef.current.contains(event.target as Node)) {
+        return;
+      }
+      scheduleUpdate();
+    };
+
+    window.addEventListener("resize", scheduleUpdate);
+    window.addEventListener("scroll", handleScroll, true);
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -61,8 +86,9 @@ export const TheoryTerm = ({ term, children }: TheoryTermProps) => {
     document.addEventListener("mousedown", handleMouseDown);
 
     return () => {
-      window.removeEventListener("resize", updatePosition);
-      window.removeEventListener("scroll", updatePosition, true);
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", scheduleUpdate);
+      window.removeEventListener("scroll", handleScroll, true);
       document.removeEventListener("keydown", handleKeyDown);
       document.removeEventListener("mousedown", handleMouseDown);
     };
@@ -81,11 +107,11 @@ export const TheoryTerm = ({ term, children }: TheoryTermProps) => {
       </button>
       {isOpen && (
         <span
-          className={cn(styles.popover, styles.top)}
+          className={cn(styles.popover, styles[placement])}
           role="dialog"
           aria-label={data.title}
         >
-          <span className={styles.content} tabIndex={0}>
+          <span className={styles.content} ref={contentRef} tabIndex={0}>
             <span className={styles.header}>
               <span className={styles.title}>{data.title}</span>
               <button

@@ -13,7 +13,7 @@ export const ProfileAchievementsDrawer = ({
   isOpen,
   onClose,
 }: DrawerProps) => {
-  const { earned, total, recent, hasData, isLoading } = useProfileAchievementsData(isOpen);
+  const { earned, total, recent, hasData, isLoading, error } = useProfileAchievementsData(isOpen);
 
   return (
     <Drawer
@@ -30,7 +30,8 @@ export const ProfileAchievementsDrawer = ({
         мои достижения
       </Title>
       <div className={styles.summary}>
-        {!hasData && !isLoading && <Text>что-то пошло не так ;/</Text>}
+        {!hasData && isLoading && <Text>загружаем награды…</Text>}
+        {!hasData && !isLoading && error && <Text>что-то пошло не так ;/</Text>}
         {hasData && (
           <>
             <div className={styles.counterBlock}>
@@ -48,17 +49,18 @@ export const ProfileAchievementsDrawer = ({
                 <Text>решай задания, чтобы получить первую награду</Text>
               ) : (
                 <ul className={styles.list}>
-                  {recent.map((item) => (
-                    <li key={item.achievement_id} className={styles.item}>
-                      <AchievementIcon id={item.achievement_id} size="3vw" />
-                      <span className={styles.itemText}>
-                        <span className={styles.itemName}>{item.name}</span>
-                        {formatAchievementDate(item.awarded_at) && (
-                          <span className={styles.itemDate}>{formatAchievementDate(item.awarded_at)}</span>
-                        )}
-                      </span>
-                    </li>
-                  ))}
+                  {recent.map((item) => {
+                    const date = formatAchievementDate(item.latestDate || null);
+                    return (
+                      <li key={item.achievement_id} className={styles.item}>
+                        <AchievementIcon id={item.achievement_id} size="3vw" />
+                        <span className={styles.itemText}>
+                          <span className={styles.itemName}>{item.name}</span>
+                          {date && <span className={styles.itemDate}>{date}</span>}
+                        </span>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </div>

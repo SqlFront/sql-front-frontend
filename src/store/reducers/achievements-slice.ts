@@ -1,6 +1,7 @@
 import { PayloadAction, createSlice } from "@reduxjs/toolkit";
 
 import { getAchievements } from "./actions/achievements-action";
+import { logoutUser } from "./actions/auth-action";
 import { AchievementsType } from "@/shared/types/achievements-types";
 import { DefaultStateType } from "@/shared/types/state-manager-types";
 
@@ -32,7 +33,9 @@ export const achievementsSlice = createSlice({
       .addCase(getAchievements.rejected.type, (state, action: PayloadAction<string>) => {
         state.isLoading = false;
         state.error = action.payload;
-      });
+      })
+      .addCase(logoutUser.fulfilled.type, () => initialState)
+      .addCase(logoutUser.rejected.type, () => initialState);
   }
 });
 

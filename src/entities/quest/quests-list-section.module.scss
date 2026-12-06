@@ -42,3 +42,9 @@
     background-color: $red-color;
   }
 }
+
+.restartButton:disabled {
+  opacity: 0.5;
+  cursor: default;
+  pointer-events: none;
+}

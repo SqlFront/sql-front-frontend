@@ -25,21 +25,23 @@ export const AchievementToast = ({ awards, onOpen }: AchievementToastProps) => {
       aria-label={isSingle ? `Открыть награду «${first.name}»` : "Открыть достижения"}
     >
       <AchievementIcon id={first.achievement_id} size="3.2vw" isStamped />
-      <div className={styles.toastTextContainer}>
+      <span className={styles.toastTextContainer}>
         <span className={styles.caption}>
           {isSingle ? "Новая награда" : `Новые награды · ${awards.length}`}
         </span>
         {isSingle ? (
           <span className={styles.name}>{awardTitle(first)}</span>
         ) : (
-          <ul className={styles.list}>
+          <span className={styles.list}>
             {awards.map((award) => (
-              <li key={`${award.achievement_id}:${award.level ?? 1}`}>{awardTitle(award)}</li>
+              <span key={`${award.achievement_id}:${award.level ?? 1}`} className={styles.listItem}>
+                {awardTitle(award)}
+              </span>
             ))}
-          </ul>
+          </span>
         )}
         {reason && <span className={styles.reason}>{reason}</span>}
-      </div>
+      </span>
     </button>
   );
 };
