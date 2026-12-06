@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/router";
+import Router, { useRouter } from "next/router";
 import cn from "classnames";
 
 import { MenuIcon } from "@/shared/ui/menu-icon/menu-icon";
@@ -49,7 +49,8 @@ export const Achievements = () => {
   const [seen, setSeen] = useState<Set<string>>(new Set());
   const [openedId, setOpenedId] = useState<number | null>(null);
 
-  const router = useRouter();
+  const { isReady, query } = useRouter();
+  const requestedParam = query.open;
   const { data, isLoading, error } = useAchievementsData();
 
   useEffect(() => {
@@ -87,8 +88,8 @@ export const Achievements = () => {
   const categories = useMemo(() => data?.categories ?? [], [data]);
 
   useEffect(() => {
-    const requestedId = Number(router.query.open);
-    if (!router.isReady || !requestedId || categories.length === 0) {
+    const requestedId = Number(requestedParam);
+    if (!isReady || !requestedId || categories.length === 0) {
       return;
     }
     const requested = categories
@@ -97,8 +98,8 @@ export const Achievements = () => {
     if (requested) {
       openAchievement(requested);
     }
-    router.replace({ pathname: router.pathname }, undefined, { shallow: true });
-  }, [router, categories, openAchievement]);
+    Router.replace({ pathname: Router.pathname }, undefined, { shallow: true });
+  }, [isReady, requestedParam, categories, openAchievement]);
 
   const visibleCategories = useMemo(
     () =>
