@@ -1,3 +1,9 @@
+import { useCallback } from "react";
+import { useRouter } from "next/router";
+import { toast } from "react-hot-toast";
+
+import api from "@/shared/config/axios";
+import strings from "@/shared/consts/strings";
 import { Text } from "@/shared/ui/text/text";
 import { Title } from "@/shared/ui/title/title";
 import { Link } from "@/shared/ui/link/link";
@@ -9,6 +15,16 @@ import styles from "./quests-list-section.module.scss";
 
 export const QuestsListSection = () => {
   const { data } = useQuestsListData();
+  const router = useRouter();
+
+  const restartQuest = useCallback(async (questId: QuestIds) => {
+    try {
+      await api.post(strings.api.restartQuest({ questId }));
+      router.push(`/quest/${questId}`);
+    } catch {
+      toast.error(strings.unexpectedError);
+    }
+  }, [router]);
 
   return (
     <section className={styles.questsListSection} id="list">
@@ -41,6 +57,15 @@ export const QuestsListSection = () => {
               >
                 {description}
               </Text>
+              {is_completed && (
+                <button
+                  type="button"
+                  className={styles.restartButton}
+                  onClick={() => restartQuest(id)}
+                >
+                  Пройти другим путём
+                </button>
+              )}
             </div>
           </div>
         )

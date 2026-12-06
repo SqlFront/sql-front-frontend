@@ -1,10 +1,9 @@
 import { PayloadAction, createSlice } from "@reduxjs/toolkit";
 
 import { AsyncDataType, InitialAsyncDataState } from "@/shared/types/state-manager-types";
-import { AchievementsType } from "@/shared/types/achievements-types";
 import { ProfileInfoDtoType, ProfileTaskProgressDtoType, ProfileTaskTotalDtoType, TaskDataType } from "@/shared/types/profile-types";
 
-import { getProfileAchievements, getProfileInfo, getProfileTaskProgress } from "./actions/profile-action";
+import { getProfileInfo, getProfileTaskProgress } from "./actions/profile-action";
 import { getTaskClueData, getTaskExpectedResultData, submitTaskSolution } from "./actions/task-actions";
 import { ClueDtoType, ExpectedResultType, SubmissionResultType, TaskDataPayloadType } from "@/shared/types/task-type";
 
@@ -20,13 +19,11 @@ type UserDataType = {
 type ProfileState = {
   user: AsyncDataType<UserDataType>;
   tasks: AsyncDataType<TaskDataType>
-  achievements: AsyncDataType<AchievementsType>;
 };
 
 const initialState: ProfileState = {
   user: InitialAsyncDataState,
   tasks: InitialAsyncDataState,
-  achievements: InitialAsyncDataState,
 };
 
 export const profileSlice = createSlice({
@@ -82,20 +79,6 @@ export const profileSlice = createSlice({
         state.tasks.isLoading = false;
         state.tasks.error = action.payload;
         state.tasks.data = null;
-      })
-
-      // getProfileAchievements
-      .addCase(getProfileAchievements.pending.type, (state) => {
-        state.achievements.isLoading = true;
-      })
-      .addCase(getProfileAchievements.fulfilled.type, (state, action: PayloadAction<AchievementsType>) => {
-        state.achievements.isLoading = false;
-        state.achievements.error = null;
-        state.achievements.data = action.payload;
-      })
-      .addCase(getProfileAchievements.rejected.type, (state, action: PayloadAction<string>) => {
-        state.achievements.isLoading = false;
-        state.achievements.error = action.payload;
       })
 
       //submitTaskSolution

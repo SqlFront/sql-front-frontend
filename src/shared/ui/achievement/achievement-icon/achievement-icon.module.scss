@@ -1,8 +1,56 @@
 .icon {
-  font-size: 4vw;
-  user-select: none;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 5vw;
+  flex-shrink: 0;
+  width: var(--emblem-size);
+  height: var(--emblem-size);
+  overflow: hidden;
+  border-radius: calc(var(--emblem-size) * 0.04);
+  user-select: none;
+}
+
+.image,
+.placeholder {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.locked {
+  filter: grayscale(1) brightness(1.35);
+  opacity: 0.45;
+}
+
+.secret .image,
+.secret .placeholder {
+  filter: grayscale(1) contrast(1.15) blur(calc(var(--emblem-size) * 0.022));
+  opacity: 0.85;
+  transform: scale(1.04);
+}
+
+.stamped {
+  animation: stamp 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+
+@keyframes stamp {
+  0% {
+    transform: scale(1.8) rotate(-10deg);
+    opacity: 0;
+  }
+
+  60% {
+    transform: scale(0.92) rotate(2deg);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamped {
+    animation: none;
+  }
 }

@@ -17,7 +17,7 @@ import { LegendBlock } from "./legend-block";
 import { databaseEdges, databaseNodes } from "./const";
 import styles from "./scene.module.scss";
 import { SubmitQueryResultType } from "@/shared/types/quest-types";
-import { AchievementToast } from "@/shared/ui/achievement-toast/achievement-toast";
+import { showAchievementToast } from "@/shared/utils/show-achievement-toast";
 import { ImageSceneBackground } from "@/shared/ui/image--scene-background/image--scene-background";
 
 const SubmitionToastText = (submission: SubmitQueryResultType | null) => {
@@ -129,9 +129,7 @@ export const Scene = () => {
       
       if (result.response.is_correct) {
         toast.success(SubmitionToastText(result.response));
-        result.response.awarded_achievements.forEach((achievement) => {
-          toast.custom(<AchievementToast achievement={achievement} />, { duration: 5000, });
-        });
+        showAchievementToast(result.response.awarded_achievements);
 
         setValue("");
         dispatch(resetSceneData());
