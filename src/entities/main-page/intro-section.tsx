@@ -1,5 +1,6 @@
 import { Link } from "@/shared/ui/link/link";
 import { Title } from "@/shared/ui/title/title";
+import { patchnotesData } from "@/shared/data/patchnotes";
 
 import styles from "./intro-section.module.scss";
 
@@ -7,7 +8,7 @@ export const IntroSection = ({ isAuth }: { isAuth: boolean }) => {
   return (
     <section className={styles.introSection}>
       <div className={styles.menuBlock}>
-        <Link href="/patchnotes" size="1vw">Обновления v1.3</Link>
+        <Link href="/patchnotes" size="1vw">Обновления v{patchnotesData[0].version}</Link>
         {!isAuth ? (
           <>
             <Link href="/auth?type=login" size="1vw">Войти</Link>

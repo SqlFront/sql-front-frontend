@@ -81,7 +81,7 @@ export const Patchnotes = () => {
 
       <section className={styles.releasesList}>
         {patchnotesData.map((release) => {
-          const isCurrent = release.version === "1.3";
+          const isCurrent = release.version === patchnotesData[0].version;
           const versionAnchor = `version-${release.version.replace(".", "-")}`;
 
           return (

@@ -66,6 +66,16 @@ export const Task = () => {
     .find(({ value }) => value === Number(data.missionId))
     ?.label.replace(/^\S+\s+/, "");
   const initializedTaskRef = useRef<string | null>(null);
+  const saveDraftTimeoutRef = useRef<NodeJS.Timeout | number | null>(null);
+  const taskContainerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (saveDraftTimeoutRef.current) {
+        clearTimeout(saveDraftTimeoutRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     dispatch(resetQueryRun());
@@ -105,7 +115,8 @@ export const Task = () => {
       setValue(data.userSolution);
       localStorage.setItem(storageKey, data.userSolution);
     }
-  }, [data.missionId, data.taskId, data.userSolution, value]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.missionId, data.taskId, data.userSolution]);
   
   const toggleMenu = useCallback(() => {
     setIsMenuOpen((prev) => !prev);
@@ -158,7 +169,17 @@ export const Task = () => {
       return;
     }
 
+    const container = taskContainerRef.current;
+    if (!container) {
+      return;
+    }
+
     const handlePaste = (e: ClipboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target || !target.closest?.(".cm-editor")) {
+        return;
+      }
+
       const pasted = e.clipboardData?.getData("text") || "";
       if (pasted.length > 25) {
         api.post(`/util/${data.missionId}/tasks/${data.taskId}/paste`, {
@@ -168,15 +189,20 @@ export const Task = () => {
       }
     };
 
-    window.addEventListener("paste", handlePaste);
-    return () => window.removeEventListener("paste", handlePaste);
+    container.addEventListener("paste", handlePaste);
+    return () => container.removeEventListener("paste", handlePaste);
   }, [data.missionId, data.taskId]);
 
 
   const onChange = useCallback((val: string) => {
     setValue(val);
     if (data.missionId && data.taskId && data.missionId !== "undefined" && data.taskId !== "undefined") {
-      localStorage.setItem(`sql_draft_mission_${data.missionId}_task_${data.taskId}`, val);
+      if (saveDraftTimeoutRef.current) {
+        clearTimeout(saveDraftTimeoutRef.current);
+      }
+      saveDraftTimeoutRef.current = setTimeout(() => {
+        localStorage.setItem(`sql_draft_mission_${data.missionId}_task_${data.taskId}`, val);
+      }, 300);
     }
   }, [setValue, data.missionId, data.taskId]);
 
@@ -227,6 +253,33 @@ export const Task = () => {
     }
   }, [dispatch, data.taskId, data.missionId, value, data.task?.isSolved]);
 
+  const formatErrorMessage = (error: unknown): string => {
+    if (typeof error === "string") {
+      return error;
+    }
+    if (typeof error === "object" && error !== null) {
+      const err = error as Record<string, unknown>;
+      if (typeof err.detail === "string") {
+        return err.detail;
+      }
+      if (Array.isArray(err.detail)) {
+        return err.detail
+          .map((item: unknown) => {
+            if (typeof item === "object" && item !== null && "msg" in item) {
+              const msg = (item as { msg: unknown }).msg;
+              return typeof msg === "string" ? msg : String(msg);
+            }
+            return String(item);
+          })
+          .join(", ");
+      }
+      if (typeof err.message === "string") {
+        return err.message;
+      }
+    }
+    return strings.unexpectedError;
+  };
+
   const getClue = useCallback(() => {
     if (!data.missionId || !data.taskId) {
       return;
@@ -241,7 +294,7 @@ export const Task = () => {
           toast(<Text>- {response.clue.points_spent}</Text>, { icon: "⚠️" });
         }
       })
-      .catch((error) => toast(<Text>{error.detail ? error.detail : error.message}</Text>));
+      .catch((error) => toast(<Text>{formatErrorMessage(error)}</Text>));
   }, [dispatch, data.taskId, data.missionId]);
 
   const getExpectedResult = useCallback(() => {
@@ -258,11 +311,11 @@ export const Task = () => {
           toast(<Text>- {response.expectedResult.points_spent}</Text>, { icon: "⚠️" });
         }
       })
-      .catch((error) => toast(<Text>{error.detail ? error.detail : error.message}</Text>));
+      .catch((error) => toast(<Text>{formatErrorMessage(error)}</Text>));
   }, [dispatch, data.taskId, data.missionId]);
 
   return (
-    <section className={styles.task}>
+    <section ref={taskContainerRef} className={styles.task}>
       <MenuIcon color="red" onClick={toggleMenu}/>
       <MenuDrawer isOpen={isMenuOpen} onClose={toggleMenu} currentPage="missions"/>
       

@@ -71,13 +71,11 @@ export const authSlice = createSlice({
         state.isLoading = false;
         state.error = null;
         state.token = null;
-        tokenService.clear();
       })
       .addCase(logoutUser.rejected.type, (state) => {
         state.isLoading = false;
         state.error = null;
         state.token = null;
-        tokenService.clear();
       });
   }
 });

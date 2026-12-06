@@ -28,7 +28,8 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (config) => config,
   (error) => {
-    if (error.response.status === 401) {
+    const isLogoutUrl = error.config?.url?.includes("/auth/logout");
+    if (error.response?.status === 401 && !isLogoutUrl) {
       const state = store.getState();
       if (state.auth.token) {
         store.dispatch(logoutUser());
