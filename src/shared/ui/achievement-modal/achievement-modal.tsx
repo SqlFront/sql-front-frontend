@@ -83,7 +83,7 @@ export const AchievementModal = ({ achievement, onClose }: AchievementModalProps
           <span className={styles.text}>{isHidden ? achievement.hint : achievement.description}</span>
           {progress && !achievement.is_earned && (
             <span className={styles.progress}>
-              <AchievementProgressLine fraction={progress.current / progress.required} />
+              <AchievementProgressLine fraction={progress.required > 0 ? progress.current / progress.required : 0} />
               <span className={styles.muted}>
                 {progress.current} из {progress.required}
               </span>
