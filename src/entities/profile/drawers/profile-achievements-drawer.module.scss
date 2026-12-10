@@ -1,28 +1,91 @@
-.categoryBlock {
-  width: 42vw;
-  margin-bottom: 4vw;
-
-  &:last-child {
-    margin-bottom: 0;
-  }
+.summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3vw;
+  margin-top: 3vw;
 }
 
-.categoryBlockTitle {
-  position: sticky;
-  top: 0;
-  background-color: white;
-  padding-bottom: 1vw;
+.counterBlock {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8vw;
+}
+
+.counter {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8vw;
+  font-family: 'Buran USSR';
+  font-weight: 550;
+  line-height: 1;
+}
+
+.counterValue {
+  font-size: 6vw;
+  color: $red-color;
+}
+
+.counterTotal {
+  font-size: 3vw;
+  color: $black-color;
+}
+
+.caption {
+  font-family: 'Moscow Sans';
+  font-weight: 200;
+  font-size: 1.1vw;
+  color: #6B6B6B;
+}
+
+.recent {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2vw;
+}
+
+.recentTitle {
+  padding-bottom: 0.6vw;
+  font-family: 'Buran USSR';
+  font-weight: 550;
+  font-size: 2vw;
+  color: $black-color;
   border-bottom: 0.1vw solid $black-color;
 }
 
-.achievementsBlock {
-  & div:first-child {
-    border-top: none;
-  }
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 1vw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.achievements {
-  max-height: 70vh;
-  overflow-y: auto;
-  margin-top: 4vw;
+.item {
+  display: flex;
+  align-items: center;
+  gap: 1.2vw;
+}
+
+.itemText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2vw;
+}
+
+.itemName {
+  font-family: 'Moscow Sans';
+  font-weight: 400;
+  font-size: 1.2vw;
+  color: $black-color;
+}
+
+.itemDate {
+  font-family: 'Moscow Sans';
+  font-weight: 200;
+  font-size: 0.9vw;
+  color: #6B6B6B;
 }

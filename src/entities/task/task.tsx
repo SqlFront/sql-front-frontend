@@ -6,6 +6,7 @@ import { MenuIcon } from "@/shared/ui/menu-icon/menu-icon";
 import { MenuDrawer } from "@/entities/menu-drawer/menu-drawer";
 import { Title } from "@/shared/ui/title/title";
 import { Text } from "@/shared/ui/text/text";
+import { Link } from "@/shared/ui/link/link";
 import { TaskBlock } from "@/shared/ui/task-block/task-block";
 import { getDatabaseSchema, getTaskClueData, getTaskExpectedResultData, runTaskQuery, submitTaskSolution } from "@/store/reducers/actions/task-actions";
 
@@ -14,9 +15,12 @@ import styles from "./task.module.scss";
 import { databaseEdges, databaseNodes } from "./const";
 import strings from "@/shared/consts/strings";
 import { SubmissionResultType } from "@/shared/types/task-type";
-import { AchievementToast } from "@/shared/ui/achievement-toast/achievement-toast";
+import { showAchievementToast } from "@/shared/utils/show-achievement-toast";
 import { tasksSlice } from "@/store/reducers/tasks-slice";
 import api from "@/shared/config/axios";
+import { getTheoryHint } from "@/shared/consts/theory-hints-config";
+import { getHistoryNote } from "@/shared/consts/history-notes";
+import { taskDifficultyOptions } from "@/entities/missions/const";
 
 const SubmitionToastText = (submission: SubmissionResultType | null, isSolved: boolean) => {
   if (submission === null) {
@@ -58,6 +62,9 @@ export const Task = () => {
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
   const data = useTaskData();
+  const missionName = taskDifficultyOptions
+    .find(({ value }) => value === Number(data.missionId))
+    ?.label.replace(/^\S+\s+/, "");
   const initializedTaskRef = useRef<string | null>(null);
   const saveDraftTimeoutRef = useRef<NodeJS.Timeout | number | null>(null);
   const taskContainerRef = useRef<HTMLElement | null>(null);
@@ -231,9 +238,7 @@ export const Task = () => {
 
       if (result.submission?.is_correct) {
         toast.success(SubmitionToastText(result.submission, data.task.isSolved));
-        result.submission.awarded_achievements.forEach((achievement) => {
-          toast.custom(<AchievementToast achievement={achievement} />, { duration: 5000, });
-        });
+        showAchievementToast(result.submission.awarded_achievements);
       } else {
         toast.error(SubmitionToastText(result.submission, data.task.isSolved));
       }
@@ -315,10 +320,12 @@ export const Task = () => {
       <MenuDrawer isOpen={isMenuOpen} onClose={toggleMenu} currentPage="missions"/>
       
       <div className={styles.spaceBetween}>
-        <Text>
+        <Link href="/missions" color="black" size="1.2vw">
+          <span aria-hidden="true">← </span>
           Миссия {data.missionId}.{data.taskId}
-        </Text>
-        <Text>
+          {missionName && ` ${missionName}`}
+        </Link> 
+        <Text size="1.2vw">
           Мои баллы: {data.totalScore}
         </Text>
       </div>
@@ -329,19 +336,6 @@ export const Task = () => {
         margin="6vw 0"
       >
         {data.task?.title}
-        <br />
-        <span style={{ fontSize: "1.8vw", verticalAlign: "middle", opacity: 0.6, whiteSpace: "nowrap", display: "inline-block", marginTop: "0.5vw" }}>
-          {
-            ({
-              0: "Новобранец",
-              1: "Специалист",
-              2: "Мастер",
-              3: "Специалист",
-              4: "Мастер",
-              5: "Эксперт",
-            } as Record<number, string>)[Number(data.missionId)] || ""
-          }
-        </span>
       </Title>
       <TaskBlock
         type="task"
@@ -362,6 +356,8 @@ export const Task = () => {
         submitSolution={submitSolution}
         resultData={error ? error : queryRun.result ? queryRun.result : queryRun.queryError}
         getClue={getClue}
+        theoryHint={getTheoryHint(data.missionId, data.taskId)}
+        historyNote={getHistoryNote(data.missionId, data.taskId)}
         nextTask={data.task?.next}
       />
     </section>

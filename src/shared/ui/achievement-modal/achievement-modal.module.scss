@@ -1,0 +1,123 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(57, 57, 57, 0.35);
+}
+
+.window {
+  position: relative;
+  width: 34vw;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2vw;
+  padding: 1.8vw 2vw;
+
+  background-color: white;
+  color: $black-color;
+  border: 0.1vw solid $black-color;
+  border-radius: 1.2vw;
+  box-shadow: 0 0.6vw 2vw rgba(0, 0, 0, 0.12);
+
+  font-family: 'Moscow Sans';
+  font-weight: 200;
+  font-size: 1vw;
+  line-height: 130%;
+  user-select: text;
+}
+
+.close {
+  position: absolute;
+  top: 0.8vw;
+  right: 1vw;
+  font: inherit;
+  font-size: 1.8vw;
+  line-height: 1;
+  color: $black-color;
+  background: none;
+  border: 0;
+  padding: 0 0.2vw;
+  cursor: pointer;
+
+  &:hover {
+    color: $red-color;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 1.4vw;
+}
+
+.headText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5vw;
+}
+
+.title {
+  font-family: 'Buran USSR';
+  font-weight: 550;
+  font-size: 2.4vw;
+  line-height: 1;
+}
+
+.earned {
+  color: $red-color;
+}
+
+.muted {
+  color: #6B6B6B;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5vw;
+}
+
+.label {
+  font-size: 0.85vw;
+  text-transform: uppercase;
+  letter-spacing: 0.05vw;
+  color: #6B6B6B;
+}
+
+.text {
+  display: block;
+}
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4vw;
+}
+
+.tiers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3vw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+  }
+}
+
+.tierReached {
+  color: $red-color;
+}
+
+.tierLocked {
+  color: #6B6B6B;
+}

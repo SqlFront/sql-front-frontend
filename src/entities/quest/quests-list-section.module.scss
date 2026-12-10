@@ -23,3 +23,28 @@
   justify-content: center;
   gap: 2vw;
 }
+.restartButton {
+  align-self: flex-start;
+  padding: 0.6vw 1.2vw;
+
+  font-family: 'Moscow Sans';
+  font-weight: 200;
+  font-size: 1vw;
+  color: $red-color;
+  background: none;
+  border: 0.1vw solid $red-color;
+  border-radius: 0.6vw;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
+
+  &:hover {
+    color: white;
+    background-color: $red-color;
+  }
+}
+
+.restartButton:disabled {
+  opacity: 0.5;
+  cursor: default;
+  pointer-events: none;
+}
