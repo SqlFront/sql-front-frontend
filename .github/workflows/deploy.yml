@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - master
+  workflow_dispatch:
 
 jobs:
   deploy:
@@ -13,6 +14,9 @@ jobs:
     steps:
       - name: Rebuild Frontend
         run: |
+          set -euo pipefail
+          trap 'rm -f /tmp/Dockerfile.offline.*' EXIT
+
           echo "Updating frontend at /home/admin/sqlfront/sql-frontend..."
           cd /home/admin/sqlfront/sql-frontend
           git fetch origin
@@ -31,7 +35,30 @@ jobs:
           fi
 
           echo "Rebuilding frontend container..."
-          docker compose build frontend || DOCKER_BUILDKIT=0 docker compose build frontend || echo "Build fallback using existing container"
+          if ! docker compose build frontend; then
+            echo "Standard frontend build failed (likely Docker Hub DNS timeout). Building offline over current frontend image..."
+            TARGET_IMAGE=$(docker compose config --images 2>/dev/null | grep -E 'frontend(:|$)' | head -n 1 || true)
+            TARGET_IMAGE="${TARGET_IMAGE:-sql-backend-frontend}"
+            BASE_IMAGE_ID=$(docker inspect --format='{{.Image}}' frontend 2>/dev/null || docker images -q "$TARGET_IMAGE" | head -n 1 || true)
+            if [ -z "$BASE_IMAGE_ID" ]; then
+              echo "ERROR: No local frontend base image found for offline rebuild!"
+              exit 1
+            fi
+
+            docker tag "$BASE_IMAGE_ID" frontend-base-local:latest
+            TMP_DF="/tmp/Dockerfile.offline.frontend.$$"
+            cat > "$TMP_DF" <<'EOF'
+          FROM frontend-base-local:latest
+          WORKDIR /app
+          RUN rm -rf /app/src /app/public /app/.next
+          COPY . /app
+          RUN yarn build
+          EOF
+
+            DOCKER_BUILDKIT=0 docker build --pull=false -f "$TMP_DF" -t "$TARGET_IMAGE" /home/admin/sqlfront/sql-frontend
+            rm -f "$TMP_DF"
+          fi
           
-          # Start all containers so nginx, frontend, backend and postgres are all running
-          docker compose up -d
+          # Start all containers with newly built frontend image without triggering BuildKit again
+          docker compose up -d --no-build
+          docker compose ps
