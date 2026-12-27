@@ -101,6 +101,21 @@ export const databaseNodes: Node[] = [
     },
   },
   {
+    id: "equipment_audit",
+    position: { x: 1220, y: 100 },
+    type: "databaseSchema",
+    data: {
+      label: "equipment_audit",
+      description: "журнал аудита поступления снаряжения (Миссия 5.4, таблица уже создана)",
+      missionIds: [5],
+      columns: [
+        { title: "id", type: "integer", description: "уникальный идентификатор (SERIAL PRIMARY KEY)" },
+        { title: "item_name", type: "varchar", description: "название снаряжения (VARCHAR NOT NULL)" },
+        { title: "added_at", type: "date", description: "дата добавления (DATE DEFAULT CURRENT_DATE)" },
+      ],
+    },
+  },
+  {
     id: "equipment_assignment",
     position: { x: 300, y: 250 },
     type: "databaseSchema",

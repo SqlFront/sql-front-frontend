@@ -1,10 +1,15 @@
 import type { Edge, Node } from "@xyflow/react";
 import { AchievementSubmitType } from "./achievements-types";
 
-export type ResultQueryDataType = {
+export type ResultQueryBaseType = {
   columns: string[],
   data: (number | string)[][],
   row_count: number,
+};
+
+export type ResultQueryDataType = ResultQueryBaseType & {
+  user_output?: ResultQueryBaseType | null,
+  test_output?: ResultQueryBaseType | null,
 };
 
 export type TaskQueryRunType = {
