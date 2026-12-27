@@ -23,7 +23,73 @@
   position: relative;
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
+  gap: 0.7vw;
   padding: 4px 0;
+}
+
+.columnMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.35vw;
+  flex-wrap: wrap;
+}
+
+.badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25vw;
+}
+
+.badge {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.62vw;
+  font-weight: 700;
+  line-height: 1.1;
+  padding: 0.1vw 0.28vw;
+  border-radius: 0.2vw;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+}
+
+.badgePk {
+  background-color: #fff4d6;
+  color: #7a4f01;
+  border-color: #e0b84c;
+}
+
+.badgeFk {
+  background-color: #e8f1fb;
+  color: #1f4f82;
+  border-color: #8ab4e0;
+}
+
+.badgeNotNull {
+  background-color: #f9ecec;
+  color: $red-color;
+  border-color: $red-light-color;
+}
+
+.badgeDefault {
+  background-color: $gray-light-color;
+  color: $black-color;
+  border-color: #bdbdbd;
+}
+
+.detailText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  max-width: 14vw;
+}
+
+.allowedValues {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.68vw;
+  color: #555555;
+  margin-top: 0.15vw;
+  overflow-wrap: anywhere;
 }
 
 .handle {

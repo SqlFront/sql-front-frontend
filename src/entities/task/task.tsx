@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-hot-toast";
 
 import { useAppDispatch, useAppSelector } from "@/shared/hooks/redux";
@@ -22,15 +22,13 @@ import { getTheoryHint } from "@/shared/consts/theory-hints-config";
 import { getHistoryNote } from "@/shared/consts/history-notes";
 import { taskDifficultyOptions } from "@/entities/missions/const";
 
-const SubmitionToastText = (submission: SubmissionResultType | null, isSolved: boolean) => {
+const SubmitionToastText = (submission: SubmissionResultType | null) => {
   if (submission === null) {
     return "";
   }
 
-  if (isSolved) {
-    return (
-      <Text>{submission.message}</Text>
-    );
+  if (submission.was_solved_before) {
+    return <Text>{submission.message}</Text>;
   }
 
   if (submission.is_correct) {
@@ -39,19 +37,46 @@ const SubmitionToastText = (submission: SubmissionResultType | null, isSolved: b
         {strings.correctTaskQuery} +{submission.points_earned}
       </Text>
     );
-  } else {
-    return (
-      <Text>
-        {strings.incorrectTaskQuery} -{submission.points_penalty}
-        {submission.hint && (
-          <>
-            <br />
-            {submission.hint}
-          </>
-        )}
-      </Text>
-    );
   }
+
+  return (
+    <Text>
+      {strings.incorrectTaskQuery} -{submission.points_penalty}
+      {submission.hint && (
+        <>
+          <br />
+          {submission.hint}
+        </>
+      )}
+    </Text>
+  );
+};
+
+const formatErrorMessage = (error: unknown): string => {
+  if (typeof error === "string") {
+    return error;
+  }
+  if (typeof error === "object" && error !== null) {
+    const err = error as Record<string, unknown>;
+    if (typeof err.detail === "string") {
+      return err.detail;
+    }
+    if (Array.isArray(err.detail)) {
+      return err.detail
+        .map((item: unknown) => {
+          if (typeof item === "object" && item !== null && "msg" in item) {
+            const msg = (item as { msg: unknown }).msg;
+            return typeof msg === "string" ? msg : String(msg);
+          }
+          return String(item);
+        })
+        .join(", ");
+    }
+    if (typeof err.message === "string") {
+      return err.message;
+    }
+  }
+  return strings.unexpectedError;
 };
 
 export const Task = () => {
@@ -66,8 +91,22 @@ export const Task = () => {
     .find(({ value }) => value === Number(data.missionId))
     ?.label.replace(/^\S+\s+/, "");
   const initializedTaskRef = useRef<string | null>(null);
+  const lastRequestedSchemaKeyRef = useRef<string | null>(null);
   const saveDraftTimeoutRef = useRef<NodeJS.Timeout | number | null>(null);
   const taskContainerRef = useRef<HTMLElement | null>(null);
+
+  const hasValidRouteIds =
+    Boolean(data.missionId) &&
+    Boolean(data.taskId) &&
+    data.missionId !== "undefined" &&
+    data.taskId !== "undefined";
+  const expectedSchemaKey = hasValidRouteIds
+    ? `${data.missionId}.${data.taskId}`
+    : null;
+  const isSchemaCurrent =
+    expectedSchemaKey !== null && schema.key === expectedSchemaKey;
+  const isDdlDclMission = data.missionId === "3" || data.missionId === "4";
+  const isTaskReady = Boolean(data.task) && !data.isTaskLoading;
 
   useEffect(() => {
     return () => {
@@ -82,10 +121,58 @@ export const Task = () => {
   }, [dispatch, resetQueryRun, data.missionId, data.taskId]);
 
   useEffect(() => {
-    if (!schema.nodes) {
-      dispatch(getDatabaseSchema());
+    if (!expectedSchemaKey) {
+      return;
     }
-  }, [dispatch, schema.nodes]);
+    if (schema.key === expectedSchemaKey) {
+      lastRequestedSchemaKeyRef.current = expectedSchemaKey;
+      return;
+    }
+    if (lastRequestedSchemaKeyRef.current === expectedSchemaKey) {
+      return;
+    }
+    lastRequestedSchemaKeyRef.current = expectedSchemaKey;
+    dispatch(
+      getDatabaseSchema({
+        missionId: data.missionId,
+        taskId: data.taskId,
+      }),
+    );
+  }, [dispatch, expectedSchemaKey, schema.key, data.missionId, data.taskId]);
+
+  const { resolvedDatabaseNodes, resolvedDatabaseEdges } = useMemo(() => {
+    if (isSchemaCurrent && schema.nodes) {
+      return {
+        resolvedDatabaseNodes: schema.nodes,
+        resolvedDatabaseEdges: schema.edges ?? [],
+      };
+    }
+
+    if (isDdlDclMission) {
+      return {
+        resolvedDatabaseNodes: [],
+        resolvedDatabaseEdges: [],
+      };
+    }
+
+    const missionNumber =
+      data.missionId !== undefined ? Number(data.missionId) : Number.NaN;
+    const filteredNodes = databaseNodes.filter(
+      (node) =>
+        !Array.isArray(node.data.missionIds) ||
+        (Number.isFinite(missionNumber) &&
+          node.data.missionIds.includes(missionNumber)),
+    );
+    const visibleNodeIds = new Set(filteredNodes.map((node) => node.id));
+    const filteredEdges = databaseEdges.filter(
+      (edge) => visibleNodeIds.has(edge.source) && visibleNodeIds.has(edge.target),
+    );
+
+    return {
+      resolvedDatabaseNodes: filteredNodes,
+      resolvedDatabaseEdges: filteredEdges,
+    };
+  }, [isSchemaCurrent, schema.nodes, schema.edges, isDdlDclMission, data.missionId]);
 
   useEffect(() => {
     if (!data.missionId || !data.taskId || data.missionId === "undefined" || data.taskId === "undefined") {
@@ -226,7 +313,7 @@ export const Task = () => {
   }, [dispatch, data.missionId, data.taskId, value]);
 
   const submitSolution = useCallback(async () => {
-    if (!data.missionId || !data.taskId) {
+    if (!data.missionId || !data.taskId || !isTaskReady || queryRun.isSubmitting) {
       return;
     }
     try {
@@ -237,48 +324,15 @@ export const Task = () => {
       })).unwrap();
 
       if (result.submission?.is_correct) {
-        toast.success(SubmitionToastText(result.submission, data.task.isSolved));
+        toast.success(SubmitionToastText(result.submission));
         showAchievementToast(result.submission.awarded_achievements);
       } else {
-        toast.error(SubmitionToastText(result.submission, data.task.isSolved));
+        toast.error(SubmitionToastText(result.submission));
       }
     } catch (err: unknown) {
-      const errorMsg =
-        typeof err === "object" && err !== null && "detail" in err
-          ? String((err as { detail: unknown }).detail)
-          : typeof err === "string"
-          ? err
-          : strings.unexpectedError;
-      toast.error(errorMsg);
+      toast.error(formatErrorMessage(err));
     }
-  }, [dispatch, data.taskId, data.missionId, value, data.task?.isSolved]);
-
-  const formatErrorMessage = (error: unknown): string => {
-    if (typeof error === "string") {
-      return error;
-    }
-    if (typeof error === "object" && error !== null) {
-      const err = error as Record<string, unknown>;
-      if (typeof err.detail === "string") {
-        return err.detail;
-      }
-      if (Array.isArray(err.detail)) {
-        return err.detail
-          .map((item: unknown) => {
-            if (typeof item === "object" && item !== null && "msg" in item) {
-              const msg = (item as { msg: unknown }).msg;
-              return typeof msg === "string" ? msg : String(msg);
-            }
-            return String(item);
-          })
-          .join(", ");
-      }
-      if (typeof err.message === "string") {
-        return err.message;
-      }
-    }
-    return strings.unexpectedError;
-  };
+  }, [dispatch, data.taskId, data.missionId, value, isTaskReady, queryRun.isSubmitting]);
 
   const getClue = useCallback(() => {
     if (!data.missionId || !data.taskId) {
@@ -340,16 +394,24 @@ export const Task = () => {
       <TaskBlock
         type="task"
         isSolved={data.task?.isSolved}
+        isTaskReady={isTaskReady}
+        isSubmitting={queryRun.isSubmitting}
+        submission={data.task?.submission ?? null}
+        submitError={queryRun.submitError}
+        missionId={data.missionId}
+        sandboxAccess={isSchemaCurrent ? schema.sandboxAccess : null}
         task={data.task?.description}
         clueData={{
           clue: data.task?.clue?.clue,
           expectedResult: data.task?.expectedResult?.expected_result,
-          isUserHasClue: data.task?.isUserHasClue,
-          isUserHasExpectedResult: data.task?.isUserHasExpectedResult,
+          isUserHasClue: Boolean(data.task?.isUserHasClue),
+          isUserHasExpectedResult: Boolean(data.task?.isUserHasExpectedResult),
+          clueCost: data.task?.clueCost ?? 0,
+          expectedResultCost: data.task?.expectedResultCost ?? 0,
           getExpectedResult: getExpectedResult,
         }}
-        databaseNodes={schema.nodes || databaseNodes}
-        databaseEdges={schema.edges || databaseEdges}
+        databaseNodes={resolvedDatabaseNodes}
+        databaseEdges={resolvedDatabaseEdges}
         onChange={onChange}
         value={value}
         queryRunHandle={queryRunHandle}

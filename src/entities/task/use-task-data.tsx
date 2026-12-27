@@ -11,7 +11,7 @@ export const useTaskData = () => {
   const router = useRouter();
   const { missionId, taskId } = router.query;
   const task = useAppSelector((state) => tasksSelectors.selectById(state, `${missionId}.${taskId}`));
-  const { error } = useAppSelector((state) => state.task);
+  const { error, isLoading: isTaskLoading } = useAppSelector((state) => state.task);
   const { user } = useAppSelector(state => state.profile);
 
   useEffect(() => {
@@ -28,10 +28,11 @@ export const useTaskData = () => {
 
   return {
     task,
-    totalScore: user.data?.totalScore, 
+    totalScore: user.data?.totalScore,
     missionId: missionId ? String(missionId) : undefined,
     taskId: taskId ? String(taskId) : undefined,
     error,
+    isTaskLoading,
     userSolution: task?.userSolution,
   };
 };

@@ -1,5 +1,13 @@
-import { useEffect } from "react";
-import { Background, BackgroundVariant, Controls, ReactFlow, useEdgesState, useNodesState } from "@xyflow/react";
+import { useEffect, useRef } from "react";
+import {
+  Background,
+  BackgroundVariant,
+  Controls,
+  ReactFlow,
+  ReactFlowInstance,
+  useEdgesState,
+  useNodesState,
+} from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 
 import { ERDiagramType } from "@/shared/types/er-diagram-types";
@@ -14,10 +22,15 @@ export const ERDiagram = ({
 }: ERDiagramType) => {
   const [nodes, setNodes, onNodesChange] = useNodesState(databaseNodes || []);
   const [edges, setEdges, onEdgesChange] = useEdgesState(databaseEdges || []);
+  const flowInstanceRef = useRef<ReactFlowInstance | null>(null);
 
   useEffect(() => {
     setNodes(databaseNodes || []);
     setEdges(databaseEdges || []);
+    const rafId = requestAnimationFrame(() => {
+      flowInstanceRef.current?.fitView({ padding: 0.4 });
+    });
+    return () => cancelAnimationFrame(rafId);
   }, [databaseNodes, databaseEdges, setNodes, setEdges]);
 
   return (
@@ -26,6 +39,9 @@ export const ERDiagram = ({
       edges={edges}
       onNodesChange={onNodesChange}
       onEdgesChange={onEdgesChange}
+      onInit={(instance) => {
+        flowInstanceRef.current = instance;
+      }}
       nodeTypes={nodeTypes}
       proOptions={{ hideAttribution: true }}
       fitView

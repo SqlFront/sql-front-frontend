@@ -1,6 +1,45 @@
-.block { 
-  margin: 3vw 0;
-  padding-top: 0.5vw;
+.scrollContent {
+  height: 100%;
+  overflow-y: auto;
+  padding-right: 1vw;
+}
+
+.block {
+  margin: 2vw 0 3vw;
+  padding-top: 0.7vw;
   border-top: solid $black-color 0.1vw;
-  height: 10vw;
+  min-height: 8vw;
+}
+
+.confirmBox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8vw;
+  padding: 0.8vw 1vw;
+  border: 1px solid #d4a017;
+  border-radius: 0.4vw;
+  background-color: #fff8e1;
+}
+
+.confirmActions {
+  display: flex;
+  flex-direction: row;
+  gap: 0.8vw;
+  flex-wrap: wrap;
+}
+
+.checklistBlock {
+  font-family: "Moscow Sans";
+  color: $black-color;
+}
+
+.checklist {
+  margin: 0;
+  padding-left: 1.5vw;
+  font-size: 1vw;
+  line-height: 1.45;
+
+  li + li {
+    margin-top: 0.35vw;
+  }
 }
