@@ -5,6 +5,8 @@ import { ProfileInfoDtoType, ProfileTaskProgressDtoType, ProfileTaskTotalDtoType
 
 import { getProfileInfo, getProfileTaskProgress } from "./actions/profile-action";
 import { getTaskClueData, getTaskExpectedResultData, submitTaskSolution } from "./actions/task-actions";
+import { submitQuestQuery } from "./actions/quest-action";
+import { SubmitQueryResultResponseType } from "@/shared/types/quest-types";
 import { ClueDtoType, ExpectedResultType, SubmissionResultType, TaskDataPayloadType } from "@/shared/types/task-type";
 
 type UserDataType = {
@@ -122,6 +124,15 @@ export const profileSlice = createSlice({
           return;
         }
         state.user.data.totalScore = action.payload.expectedResult.total_score;
+      })
+
+      //submitQuestQuery
+      .addCase(submitQuestQuery.fulfilled.type, (state, action: PayloadAction<SubmitQueryResultResponseType>) => {
+        const currentPoints = action.payload.response.current_points;
+        if (!state.user.data || typeof currentPoints !== "number") {
+          return;
+        }
+        state.user.data.totalScore = currentPoints;
       });
   }
 });

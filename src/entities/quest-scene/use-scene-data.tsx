@@ -1,11 +1,11 @@
+import { useEffect } from "react";
 import { useRouter } from "next/router";
 
 import { useAppDispatch, useAppSelector } from "@/shared/hooks/redux";
+import { getProfileInfo } from "@/store/reducers/actions/profile-action";
 import { getQuestProgress } from "@/store/reducers/actions/quest-action";
 import { questsSelectors } from "@/store/reducers/quests-slice";
 import { isQuestId } from "@/shared/utils/is-quest-id";
-
-import { useEffect } from "react";
 
 export const useSceneData = () => {
   const router = useRouter();
@@ -26,11 +26,8 @@ export const useSceneData = () => {
     }
 
     dispatch(getQuestProgress(questId));
+    dispatch(getProfileInfo());
   }, [dispatch, questId]);
 
   return quest;
-  // return { 
-  //   sceneData: quest.questNodes.find((node) => node.id === currentSceneId),
-  //   databaseSchema: quest.databaseQuestSchemas.find((schema) => schema.id === currentSceneId),
-  // };
 };

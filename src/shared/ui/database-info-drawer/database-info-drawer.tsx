@@ -23,6 +23,19 @@ export const DatabaseInfoDrawer = ({
       : databaseNodes;
   }, [sceneId, databaseNodes]);
 
+  const shownDatabaseEdges = useMemo(() => {
+    if (!databaseEdges) {
+      return;
+    }
+    if (!shownDatabaseNodes) {
+      return databaseEdges;
+    }
+    const visibleNodeIds = new Set(shownDatabaseNodes.map((node) => node.id));
+    return databaseEdges.filter(
+      (edge) => visibleNodeIds.has(edge.source) && visibleNodeIds.has(edge.target),
+    );
+  }, [databaseEdges, shownDatabaseNodes]);
+
   return (
     <Drawer
       isOpen={isOpen}
@@ -40,7 +53,7 @@ export const DatabaseInfoDrawer = ({
       </Title>
       <ERDiagram
         databaseNodes={shownDatabaseNodes}
-        databaseEdges={databaseEdges}
+        databaseEdges={shownDatabaseEdges}
       />
     </Drawer>
   );

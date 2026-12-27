@@ -1,3 +1,6 @@
+import React from "react";
+import { useRouter } from "next/router";
+
 import { useAppDispatch } from "@/shared/hooks/redux";
 import { logoutUser } from "@/store/reducers/actions/auth-action";
 import { Link } from "@/shared/ui/link/link";
@@ -13,7 +16,7 @@ type MenuDrawerProps = DrawerProps & {
 };
 
 const resolveHref = (
-  href: MenuItemType["href"],
+  href: NonNullable<MenuItemType["href"]>,
   questId?: QuestIds,
 ): string => {
   return typeof href === "string" ? href : href({ questId });
@@ -26,8 +29,9 @@ export const MenuDrawer = ({
   onClose,
 }: MenuDrawerProps) => {
   const dispatch = useAppDispatch();
-  
-  const config = menuCoonfig[isAuth? "authorized" : "unauthorized"];
+  const router = useRouter();
+
+  const config = menuCoonfig[isAuth ? "authorized" : "unauthorized"];
 
   const preparedMenu = config.map((item) => {
     if (item.page === "quest" && currentPage === "quest") {
@@ -36,15 +40,22 @@ export const MenuDrawer = ({
 
     return {
       ...item,
-      children: undefined
+      children: undefined,
     };
   });
 
+  const handleAction = async (action?: MenuItemType["action"]) => {
+    if (action === "logout") {
+      await dispatch(logoutUser());
+      onClose();
+      router.replace("/auth?type=login");
+      return;
+    }
+    onClose();
+  };
+
   return (
-    <Drawer
-      isOpen={isOpen}
-      onClose={onClose}
-    >
+    <Drawer isOpen={isOpen} onClose={onClose}>
       <Link
         href="/"
         size="4vw"
@@ -57,35 +68,44 @@ export const MenuDrawer = ({
       </Link>
       <div className={styles.linksBlock}>
         {preparedMenu.map((link) => (
-          <>
-            <Link
-              key={link.page}
-              href={resolveHref(link.href)}
-              size="1vw"
-              onClick={() => {
-                if (link.page === "logout") {
-                  dispatch(logoutUser());
-                }
-                onClose();
-              }}
-              underline={currentPage === link.page}
-            >
-              {link.text}
-            </Link>
+          <React.Fragment key={link.page}>
+            {link.action === "logout" || !link.href ? (
+              <button
+                type="button"
+                className={styles.menuButton}
+                onClick={() => {
+                  void handleAction(link.action);
+                }}
+              >
+                {link.text}
+              </button>
+            ) : (
+              <Link
+                href={resolveHref(link.href)}
+                size="1vw"
+                onClick={onClose}
+                underline={currentPage === link.page}
+              >
+                {link.text}
+              </Link>
+            )}
 
-            {link.children &&
+            {link.children && (
               <div className={styles.childBlock} style={{ marginLeft: "1.5vw" }}>
-                {link.children.map((child) => 
-                  <Link
-                    key={child.page}
-                    href={resolveHref(child.href)}
-                  >
-                    {child.text}
-                  </Link>
+                {link.children.map((child) =>
+                  child.href ? (
+                    <Link
+                      key={child.page}
+                      href={resolveHref(child.href)}
+                      onClick={onClose}
+                    >
+                      {child.text}
+                    </Link>
+                  ) : null,
                 )}
               </div>
-            }
-          </>
+            )}
+          </React.Fragment>
         ))}
         <div style={{ marginTop: "2vw", borderTop: "0.05vw solid #eee", paddingTop: "1vw" }}>
           <a

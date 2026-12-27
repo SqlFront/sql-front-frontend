@@ -7,10 +7,14 @@ export const databaseNodes: Node[] = [
     type: "databaseSchema",
     data: {
       label: "decision",
-      description: "сюжетная развилка 1 Глава 4",
+      description: "выбор плана диверсии (0 — не выбран, 1 — завод, 2 — мост)",
       sceneId: ["chapter_4"],
       columns: [
-        { title: "result", type: "bigint" },
+        {
+          title: "result",
+          type: "integer",
+          description: "0 — не выбран, 1 — танковый завод, 2 — ЖД-мост",
+        },
       ],
     },
   },
@@ -21,9 +25,13 @@ export const databaseNodes: Node[] = [
     data: {
       label: "decision_factory",
       sceneId: ["chapter_5_1"],
-      description: "сюжетная развилка 2 глава 5.1 ",
+      description: "выбор способа атаки на завод (0 — не выбран, 10 — авиаудар, 20 — подрыв)",
       columns: [
-        { title: "result", type: "bigint" },
+        {
+          title: "result",
+          type: "integer",
+          description: "0 — не выбран, 10 — бомбардировка, 20 — подрыв отрядом",
+        },
       ],
     },
   },
@@ -34,14 +42,14 @@ export const databaseNodes: Node[] = [
     type: "databaseSchema",
     data: {
       label: "map",
-      sceneId: ["chapter_1", "chapter_2"],
+      sceneId: ["chapter_1", "chapter_2", "chapter_3"],
       description: "объекты города",
       columns: [
-        { title: "id", type: "bigint" },
-        { title: "name", type: "varchar" },
-        { title: "description", type: "varchar" },
-        { title: "coordinates", type: "varchar" },
-        { title: "status", type: "varchar" },
+        { title: "id", type: "integer", description: "уникальный идентификатор объекта" },
+        { title: "name", type: "text", description: "название объекта на карте" },
+        { title: "description", type: "text", description: "краткая характеристика объекта" },
+        { title: "coordinates", type: "text", description: "координаты на карте" },
+        { title: "status", type: "text", description: "тип объекта: military или civilian" },
       ],
     },
   },
@@ -51,11 +59,11 @@ export const databaseNodes: Node[] = [
     type: "databaseSchema",
     data: {
       label: "is_sensitive",
-      description: "важность объекта",
+      description: "категория важности объекта, 1–50 (id = map.id)",
       sceneId: ["chapter_2"],
       columns: [
-        { title: "id", type: "bigint" },
-        { title: "importance", type: "integer" },
+        { title: "id", type: "integer", description: "идентификатор объекта (связь с map.id)" },
+        { title: "importance", type: "integer", description: "значимость объекта (от 1 до 50)" },
       ],
     },
   },
@@ -65,15 +73,14 @@ export const databaseNodes: Node[] = [
     type: "databaseSchema",
     data: {
       label: "critical_objects",
-      description: "важность объекта",
+      description: "описание охраны критичных объектов (id = map.id)",
       sceneId: ["chapter_1", "chapter_2", "chapter_3"],
       columns: [
-        { title: "id", type: "bigint" },
-        { title: "description", type: "varchar" },
+        { title: "id", type: "integer", description: "идентификатор объекта (связь с map.id)" },
+        { title: "description", type: "text", description: "сведения об охране и режиме объекта" },
       ],
     },
   },
-
 
   {
     id: "guards",
@@ -133,7 +140,7 @@ export const databaseNodes: Node[] = [
     type: "databaseSchema",
     data: {
       label: "storages",
-      description: "взрывчатка",
+      description: "хранилища взрывчатки",
       sceneId: ["chapter_5_1_10_2"],
       columns: [
         { title: "storage_id", type: "bigint" },
@@ -271,6 +278,7 @@ export const databaseEdges: Edge[] = [
     target: "is_sensitive",
     sourceHandle: "source:id",
     targetHandle: "target:id",
+    label: "map.id = is_sensitive.id",
   },
   {
     id: "map-critical_objects",
@@ -278,6 +286,7 @@ export const databaseEdges: Edge[] = [
     target: "critical_objects",
     sourceHandle: "source:id",
     targetHandle: "target:id",
+    label: "map.id = critical_objects.id",
   },
 
   {
@@ -286,6 +295,7 @@ export const databaseEdges: Edge[] = [
     target: "shifts",
     sourceHandle: "source:shift_id",
     targetHandle: "target:shift_id",
+    label: "guards.shift_id = shifts.shift_id",
   },
   {
     id: "explosives-storages",
@@ -293,6 +303,7 @@ export const databaseEdges: Edge[] = [
     target: "storages",
     sourceHandle: "source:storage_id",
     targetHandle: "target:storage_id",
+    label: "explosives.storage_id = storages.storage_id",
   },
   {
     id: "routes_start-checkpoints",
@@ -300,6 +311,7 @@ export const databaseEdges: Edge[] = [
     target: "checkpoints",
     sourceHandle: "source:start_sector",
     targetHandle: "target:sector",
+    label: "routes.start_sector = checkpoints.sector",
   },
   {
     id: "routes_end-checkpoints",
@@ -307,6 +319,7 @@ export const databaseEdges: Edge[] = [
     target: "checkpoints",
     sourceHandle: "source:end_sector",
     targetHandle: "target:sector",
+    label: "routes.end_sector = checkpoints.sector",
   },
   {
     id: "disguise_templates-disguises",
@@ -314,5 +327,6 @@ export const databaseEdges: Edge[] = [
     target: "disguises",
     sourceHandle: "source:template_id",
     targetHandle: "target:template_id",
+    label: "disguise_templates.template_id = disguises.template_id",
   },
 ];

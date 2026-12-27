@@ -1,13 +1,14 @@
 import { QuestIds } from "./quest-id";
 
 export type MenuItemType = {
-  page: string,
-  text: string,
-  href: string | ((_: { questId?: QuestIds }) => string),
-  children?: MenuItemType[],
+  page: string;
+  text: string;
+  href?: string | ((_: { questId?: QuestIds }) => string);
+  action?: "logout";
+  children?: MenuItemType[];
 };
 
-export const menuCoonfig: { unauthorized: MenuItemType[], authorized: MenuItemType[] } = {
+export const menuCoonfig: { unauthorized: MenuItemType[]; authorized: MenuItemType[] } = {
   unauthorized: [
     {
       page: "login",
@@ -39,7 +40,7 @@ export const menuCoonfig: { unauthorized: MenuItemType[], authorized: MenuItemTy
         {
           page: "hope",
           text: "Текущий",
-          href: ({ questId }) => questId? `/quest/${questId}` : "/quest/hope",
+          href: ({ questId }) => (questId ? `/quest/${questId}` : "/quest/hope"),
         },
         {
           page: "quest-all",
@@ -66,7 +67,7 @@ export const menuCoonfig: { unauthorized: MenuItemType[], authorized: MenuItemTy
     {
       page: "logout",
       text: "Выйти",
-      href: "",
+      action: "logout",
     },
   ],
 } as const;

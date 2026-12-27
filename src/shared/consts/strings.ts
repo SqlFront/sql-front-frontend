@@ -23,6 +23,8 @@ const strings = {
     expectedResult: ({ missionId, taskId }: TaskDataPayloadType) => `/missions/${missionId}/tasks/${taskId}/expected_result`,
     questList: "/quests",
     questProgress: ({ questId }: { questId: QuestIds }) => `/quests/${questId}/progress`,
+    questClue: ({ questId, sceneId }: { questId: QuestIds; sceneId: string }) => `/quests/${questId}/scenes/${sceneId}/clue`,
+    questHistory: ({ questId }: { questId: QuestIds }) => `/quests/${questId}/history`,
     runQuestQuery: ({ questId }: { questId: QuestIds }) => `/quests/${questId}/run`,
     submitQuestQuery: ({ questId }: { questId: QuestIds }) => `/quests/${questId}/submit`,
     restartQuest: ({ questId }: { questId: QuestIds }) => `/quests/${questId}/restart`,

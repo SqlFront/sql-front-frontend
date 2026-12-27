@@ -38,13 +38,30 @@ export const QuestsListSection = () => {
 
   return (
     <section className={styles.questsListSection} id="list">
-      {
-        data.map(({ id, description, is_completed }) =>
+      {data.map(({
+        id,
+        description,
+        is_completed,
+        is_started,
+        completed_scenes,
+        total_scenes,
+        percent_completed,
+      }) => {
+        const startedInProgress = Boolean(is_started) && !is_completed;
+        const showProgress =
+          (Boolean(is_started) || is_completed) &&
+          typeof total_scenes === "number" &&
+          total_scenes > 0;
+        const percentValue = is_completed
+          ? 100
+          : Math.max(0, Math.min(100, percent_completed ?? 0));
+
+        return (
           <div key={id} className={styles.liContainer}>
-            <ImageQuestsList questId={id} isDisabled={is_completed}/>
+            <ImageQuestsList questId={id} isDisabled={is_completed} />
             <div className={styles.textBlock}>
-              {is_completed
-                ? <Title
+              {is_completed ? (
+                <Title
                   as="h2"
                   size="7vw"
                   margin="0 0.1vw 0"
@@ -52,7 +69,8 @@ export const QuestsListSection = () => {
                 >
                   {QuestIds[id]}
                 </Title>
-                : <Link
+              ) : (
+                <Link
                   href={`/quest/${id}`}
                   fontVariant="capital"
                   size="7vw"
@@ -60,14 +78,25 @@ export const QuestsListSection = () => {
                 >
                   {QuestIds[id]}
                 </Link>
-              }
-              
-              <Text
-                size="1vw"
-              >
-                {description}
-              </Text>
-              {is_completed && (
+              )}
+
+              <Text size="1vw">{description}</Text>
+
+              {showProgress && (
+                <div className={styles.progressBlock}>
+                  <Text size="0.95vw">
+                    Пройдено {completed_scenes ?? 0} из {total_scenes} сцен · {percentValue}%
+                  </Text>
+                  <div className={styles.progressTrack}>
+                    <div
+                      className={styles.progressFill}
+                      style={{ width: `${percentValue}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {is_completed ? (
                 <button
                   type="button"
                   className={styles.restartButton}
@@ -76,11 +105,17 @@ export const QuestsListSection = () => {
                 >
                   Пройти другим путём
                 </button>
+              ) : (
+                <div className={styles.actionRow}>
+                  <Link href={`/quest/${id}`} variant="button" size="1vw">
+                    {startedInProgress ? "Продолжить" : "Начать"}
+                  </Link>
+                </div>
               )}
             </div>
           </div>
-        )
-      }
+        );
+      })}
     </section>
   );
 };
