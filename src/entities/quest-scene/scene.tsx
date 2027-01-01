@@ -342,6 +342,7 @@ export const Scene = () => {
           <TaskBlock
             type="quest"
             isSolved={hasSubmitted && submission.is_correct}
+            isSubmitting={submission.isLoading || queryRun.isLoading}
             task={data.task}
             sceneId={data.sceneId}
             clueData={{
