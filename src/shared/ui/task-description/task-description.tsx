@@ -1,26 +1,30 @@
 import { TheoryHint } from "@/shared/consts/theory-hints-config";
+import { MarkdownText } from "@/shared/ui/markdown-text/markdown-text";
 import { TheoryTerm } from "@/shared/ui/theory-term/theory-term";
 
 type TaskDescriptionProps = {
   text?: string;
   hint?: TheoryHint;
+  variant?: "light" | "dark";
 };
 
-export const TaskDescription = ({ text, hint }: TaskDescriptionProps) => {
-  if (!text || !hint) {
-    return <>{text}</>;
-  }
-
-  const index = text.indexOf(hint.phrase);
-  if (index === -1) {
-    return <>{text}</>;
-  }
-
+export const TaskDescription = ({
+  text,
+  hint,
+  variant = "light",
+}: TaskDescriptionProps) => {
   return (
-    <>
-      {text.slice(0, index)}
-      <TheoryTerm term={hint.term}>{hint.phrase}</TheoryTerm>
-      {text.slice(index + hint.phrase.length)}
-    </>
+    <MarkdownText
+      text={text}
+      variant={variant}
+      highlightPhrase={
+        hint
+          ? {
+              phrase: hint.phrase,
+              render: (phrase) => <TheoryTerm term={hint.term}>{phrase}</TheoryTerm>,
+            }
+          : undefined
+      }
+    />
   );
 };

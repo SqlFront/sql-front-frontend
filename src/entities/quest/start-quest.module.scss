@@ -11,3 +11,12 @@
   display: block;
   margin: 4.5vw 0 0 3.5vw;
 }
+
+.progressHint {
+  position: absolute;
+  top: 32.5vw;
+  left: 41vw;
+  margin: 0;
+  font-size: 1.2vw;
+  color: $red-color;
+}

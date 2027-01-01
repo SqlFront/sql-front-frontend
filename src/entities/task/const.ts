@@ -3,7 +3,7 @@ import type { Edge, Node } from "@xyflow/react";
 export const databaseNodes: Node[] = [
   {
     id: "soldier",
-    position: { x: -300, y: 200 },
+    position: { x: 0, y: 380 },
     type: "databaseSchema",
     data: {
       label: "soldier",
@@ -14,6 +14,7 @@ export const databaseNodes: Node[] = [
         { title: "birth_year", type: "integer", description: "год рождения" },
         { title: "gender", type: "varchar", description: "пол" },
         { title: "rank", type: "varchar", description: "воинское звание" },
+        { title: "specialty", type: "varchar", description: "воинская специальность или должность" },
         { title: "branch", type: "varchar", description: "род войск" },
         { title: "enlistment_city", type: "varchar", description: "город призыва" },
         { title: "enlistment_date", type: "date", description: "дата зачисления на службу" },
@@ -23,7 +24,7 @@ export const databaseNodes: Node[] = [
   },
   {
     id: "soldier_medal",
-    position: { x: -620, y: 0 },
+    position: { x: 400, y: 0 },
     type: "databaseSchema",
     data: {
       label: "soldier_medal",
@@ -37,7 +38,7 @@ export const databaseNodes: Node[] = [
   },
   {
     id: "medal",
-    position: { x: -620, y: -300 },
+    position: { x: 0, y: 0 },
     type: "databaseSchema",
     data: {
       label: "medal",
@@ -52,7 +53,7 @@ export const databaseNodes: Node[] = [
   },
   {
     id: "military_service",
-    position: { x: 150, y: -100 },
+    position: { x: 800, y: 0 },
     type: "databaseSchema",
     data: {
       label: "military_service",
@@ -60,7 +61,7 @@ export const databaseNodes: Node[] = [
       columns: [
         { title: "id", type: "bigint", description: "уникальный идентификатор" },
         { title: "soldier_id", type: "bigint", description: "ссылка на солдата" },
-        { title: "unit_id", type: "bigint", description: "сылка на подразделение" },
+        { title: "unit_id", type: "bigint", description: "ссылка на подразделение" },
         { title: "start_date", type: "date", description: "дата начала службы" },
         { title: "end_date", type: "date", description: "дата конца службы" },
       ],
@@ -68,7 +69,7 @@ export const databaseNodes: Node[] = [
   },
   {
     id: "military_unit",
-    position: { x: 500, y: -100 },
+    position: { x: 1200, y: 0 },
     type: "databaseSchema",
     data: {
       label: "military_unit",
@@ -85,7 +86,7 @@ export const databaseNodes: Node[] = [
   },
   {
     id: "equipment",
-    position: { x: 880, y: 100 },
+    position: { x: 800, y: 380 },
     type: "databaseSchema",
     data: {
       label: "equipment",
@@ -101,8 +102,23 @@ export const databaseNodes: Node[] = [
     },
   },
   {
+    id: "equipment_audit",
+    position: { x: 1200, y: 380 },
+    type: "databaseSchema",
+    data: {
+      label: "equipment_audit",
+      description: "журнал аудита поступления снаряжения (Миссия 5.4, таблица уже создана)",
+      missionIds: [5],
+      columns: [
+        { title: "id", type: "integer", description: "уникальный идентификатор (SERIAL PRIMARY KEY)" },
+        { title: "item_name", type: "varchar", description: "название снаряжения (VARCHAR NOT NULL)" },
+        { title: "added_at", type: "date", description: "дата добавления (DATE DEFAULT CURRENT_DATE)" },
+      ],
+    },
+  },
+  {
     id: "equipment_assignment",
-    position: { x: 300, y: 250 },
+    position: { x: 400, y: 380 },
     type: "databaseSchema",
     data: {
       label: "equipment_assignment",
@@ -118,7 +134,7 @@ export const databaseNodes: Node[] = [
   },
   {
     id: "battle",
-    position: { x: -500, y: 600 },
+    position: { x: 0, y: 820 },
     type: "databaseSchema",
     data: {
       label: "battle",
@@ -130,13 +146,14 @@ export const databaseNodes: Node[] = [
         { title: "end_date", type: "date", description: "дата окончания битвы" },
         { title: "location", type: "varchar", description: "место проведения" },
         { title: "result", type: "varchar", description: "итог битвы" },
+        { title: "outcome", type: "varchar", description: "исход сражения (победа СССР, поражение СССР, тактическая ничья)" },
         { title: "importance_level", type: "varchar", description: "уровень важности" },
       ],
     },
   },
   {
     id: "battle_military_unit",
-    position: { x: -80, y: 350 },
+    position: { x: 400, y: 820 },
     type: "databaseSchema",
     data: {
       label: "battle_military_unit",
@@ -149,11 +166,11 @@ export const databaseNodes: Node[] = [
   },
   {
     id: "battle_enemy_unit",
-    position: { x: -125, y: 700 },
+    position: { x: 800, y: 820 },
     type: "databaseSchema",
     data: {
       label: "battle_enemy_unit",
-      description: "выдача оборудования солдатам",
+      description: "участие вражеских подразделений в битвах",
       columns: [
         { title: "battle_id", type: "bigint", description: "ссылка на битву" },
         { title: "enemy_unit_id", type: "bigint", description: "ссылка на вражеское подразделение" },
@@ -162,17 +179,17 @@ export const databaseNodes: Node[] = [
   },
   {
     id: "enemy_unit",
-    position: { x: 400, y: 650 },
+    position: { x: 1200, y: 820 },
     type: "databaseSchema",
     data: {
       label: "enemy_unit",
-      description: "бои и сражения",
+      description: "вражеские подразделения",
       columns: [
         { title: "id", type: "bigint", description: "уникальный идентификатор" },
         { title: "unit_name", type: "varchar", description: "название" },
         { title: "unit_type", type: "varchar", description: "тип подразделения" },
-        { title: "commander", type: "varchar", description: "имя коммандира" },
-        { title: "location", type: "date", description: "местоположение" },
+        { title: "commander", type: "varchar", description: "имя командира" },
+        { title: "location", type: "varchar", description: "местоположение" },
         { title: "formation_date", type: "date", description: "дата формирования" },
         { title: "destruction_date", type: "date", description: "дата уничтожения" },
       ],
@@ -185,15 +202,15 @@ export const databaseEdges: Edge[] = [
     id: "soldier-soldier_medal",
     source: "soldier_medal",
     target: "soldier",
-    sourceHandle: "source:soldier_id",
-    targetHandle: "target:id",
+    sourceHandle: "source-left:soldier_id",
+    targetHandle: "target-right:id",
   },
   {
     id: "soldier_medal-medal",
-    source: "medal",
-    target: "soldier_medal",
-    sourceHandle: "source:id",
-    targetHandle: "target:medal_id",
+    source: "soldier_medal",
+    target: "medal",
+    sourceHandle: "source-left:medal_id",
+    targetHandle: "target-right:id",
   },
   {
     id: "soldier-military_service",
@@ -213,8 +230,8 @@ export const databaseEdges: Edge[] = [
     id: "equipment-military_unit",
     source: "military_unit",
     target: "equipment",
-    sourceHandle: "source:id",
-    targetHandle: "target:unit_id",
+    sourceHandle: "source-left:id",
+    targetHandle: "target-right:unit_id",
   },
   {
     id: "equipment-equipment_assignment",
@@ -234,8 +251,8 @@ export const databaseEdges: Edge[] = [
     id: "battle_military_unit-battle",
     source: "battle_military_unit",
     target: "battle",
-    sourceHandle: "source:battle_id",
-    targetHandle: "target:id",
+    sourceHandle: "source-left:battle_id",
+    targetHandle: "target-right:id",
   },
   {
     id: "battle_military_unit-military_unit",

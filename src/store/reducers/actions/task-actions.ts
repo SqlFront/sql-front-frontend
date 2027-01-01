@@ -102,14 +102,62 @@ export const getTaskExpectedResultData = createAsyncThunk(
   }
 );
 
+export type GetDatabaseSchemaArg =
+  | boolean
+  | {
+      missionId?: string | number;
+      taskId?: string | number;
+      refresh?: boolean;
+    }
+  | undefined;
+
+export type DatabaseSchemaPayloadType = DatabaseSchemaResponseType & {
+  schemaKey: string;
+};
+
 export const getDatabaseSchema = createAsyncThunk(
   "task/getSchema",
-  async (refresh: boolean | undefined, { rejectWithValue }) => {
+  async (arg: GetDatabaseSchemaArg, { rejectWithValue }) => {
     try {
+      const params = new URLSearchParams();
+      let schemaKey = ".";
+
+      if (typeof arg === "boolean") {
+        if (arg) {
+          params.set("refresh", "true");
+        }
+      } else if (arg) {
+        const missionPart =
+          arg.missionId !== undefined && arg.missionId !== null && arg.missionId !== ""
+            ? String(arg.missionId)
+            : "";
+        const taskPart =
+          arg.taskId !== undefined && arg.taskId !== null && arg.taskId !== ""
+            ? String(arg.taskId)
+            : "";
+        schemaKey = `${missionPart}.${taskPart}`;
+
+        if (missionPart) {
+          params.set("mission_id", missionPart);
+        }
+        if (taskPart) {
+          params.set("task_id", taskPart);
+        }
+        if (arg.refresh) {
+          params.set("refresh", "true");
+        }
+      }
+
+      const queryString = params.toString();
       const response = await api.get<DatabaseSchemaResponseType>(
-        `${strings.api.databaseSchema}${refresh ? "?refresh=true" : ""}`
+        queryString
+          ? `${strings.api.databaseSchema}?${queryString}`
+          : strings.api.databaseSchema
       );
-      return response.data;
+      return {
+        ...response.data,
+        schemaKey,
+      } satisfies DatabaseSchemaPayloadType;
     } catch (err) {
       if (isAxiosError(err)) {
         return rejectWithValue(err.response?.data);

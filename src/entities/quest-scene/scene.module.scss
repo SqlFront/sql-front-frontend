@@ -6,6 +6,94 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  
+
   position: relative;
+}
+
+.statusBar {
+  position: absolute;
+  top: 1.8vw;
+  right: 3vw;
+  left: 8vw;
+  z-index: 2;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1.8vw;
+  padding: 0.7vw 1.2vw;
+  border-radius: 0.6vw;
+  background-color: rgba(15, 15, 15, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+.statusProgress {
+  margin-right: auto;
+  font-size: 1vw;
+  color: #edf2f7;
+}
+
+.historyButton {
+  padding: 0.45vw 1vw;
+  border-radius: 0.4vw;
+  border: 0.08vw solid #e53e3e;
+  background: transparent;
+  color: #fff;
+  font-size: 0.95vw;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+
+  &:hover {
+    background-color: #e53e3e;
+    color: #fff;
+  }
+}
+
+.pointsBadge {
+  font-size: 1.1vw;
+  color: #fff;
+}
+
+.taskWrapper {
+  width: 80vw;
+  z-index: 1;
+  margin-top: 6vw;
+  margin-bottom: 3vw;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2vw;
+}
+
+.verdictBanner {
+  border-radius: 0.6vw;
+  padding: 1.2vw 1.5vw;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8vw;
+  background-color: rgba(18, 18, 18, 0.92);
+}
+
+.verdictSuccess {
+  border: 0.12vw solid #48bb78;
+}
+
+.verdictError {
+  border: 0.12vw solid #e53e3e;
+}
+
+.verdictTitle {
+  font-size: 1.3vw;
+  font-weight: 600;
+}
+
+.verdictHint {
+  font-size: 1vw;
+  color: #edf2f7;
+  white-space: pre-wrap;
+}
+
+.verdictActions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.4vw;
 }

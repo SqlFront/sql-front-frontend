@@ -1,0 +1,37 @@
+@use "sass:color";
+
+.root {
+  color: inherit;
+}
+
+.paragraph {
+  display: block;
+
+  & + & {
+    margin-top: 0.65em;
+  }
+}
+
+.root strong {
+  font-weight: 700;
+}
+
+.inlineCode {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.92em;
+  padding: 0.08em 0.35em;
+  border-radius: 0.25em;
+  overflow-wrap: anywhere;
+}
+
+.light .inlineCode {
+  background-color: color.change($black-color, $alpha: 0.09);
+  border: 1px solid color.change($black-color, $alpha: 0.16);
+  color: inherit;
+}
+
+.dark .inlineCode {
+  background-color: color.change($gray-light-color, $alpha: 0.14);
+  border: 1px solid color.change($gray-light-color, $alpha: 0.24);
+  color: $gray-light-color;
+}
